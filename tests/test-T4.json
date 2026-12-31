@@ -1,0 +1,64 @@
+{
+ "roster_label": "First RMD, still-working and inherited rules",
+ "check_date": "2026-12-30",
+ "clients": [
+  {
+   "client_id": "C3",
+   "name": "Bilal",
+   "age_in_2026": 73,
+   "account_type": "own_trad_ira",
+   "prior_dec31_balance": 265000,
+   "divisor": 26.5,
+   "custodian_required_amount": null,
+   "distributions": [],
+   "first_rmd_year": true
+  },
+  {
+   "client_id": "C5",
+   "name": "Eli",
+   "age_in_2026": 74,
+   "account_type": "401k",
+   "prior_dec31_balance": null,
+   "divisor": null,
+   "custodian_required_amount": 9000,
+   "distributions": [],
+   "first_rmd_year": false,
+   "still_working": true,
+   "over_5pct_owner": false,
+   "plan_allows_delay": true
+  },
+  {
+   "client_id": "C8",
+   "name": "Jamal",
+   "age_in_2026": 74,
+   "account_type": "401k",
+   "prior_dec31_balance": null,
+   "divisor": null,
+   "custodian_required_amount": 11000,
+   "distributions": [
+    {
+     "amount": 11000,
+     "kind": "cash",
+     "from_account": "401k"
+    }
+   ],
+   "first_rmd_year": false,
+   "still_working": true,
+   "over_5pct_owner": true,
+   "plan_allows_delay": true
+  },
+  {
+   "client_id": "C7",
+   "name": "Iris",
+   "age_in_2026": 61,
+   "account_type": "inherited_trad_ira",
+   "prior_dec31_balance": null,
+   "divisor": null,
+   "custodian_required_amount": 5000,
+   "distributions": [],
+   "first_rmd_year": false,
+   "inherited_owner_death_year": 2023,
+   "owner_died_on_or_after_rbd": false
+  }
+ ]
+}

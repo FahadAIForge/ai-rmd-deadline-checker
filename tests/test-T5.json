@@ -1,0 +1,80 @@
+{
+ "roster_label": "Partial roster - shortfalls, trap, unknown",
+ "check_date": "2026-12-30",
+ "clients": [
+  {
+   "client_id": "C1",
+   "name": "Ayesha",
+   "age_in_2026": 75,
+   "account_type": "own_trad_ira",
+   "prior_dec31_balance": 492000,
+   "divisor": 24.6,
+   "custodian_required_amount": null,
+   "distributions": [
+    {
+     "amount": 12000,
+     "kind": "cash",
+     "from_account": "own_ira"
+    },
+    {
+     "amount": 5000,
+     "kind": "qcd",
+     "from_account": "own_ira"
+    }
+   ],
+   "first_rmd_year": false
+  },
+  {
+   "client_id": "C2",
+   "name": "Chen",
+   "age_in_2026": 58,
+   "account_type": "inherited_trad_ira",
+   "prior_dec31_balance": null,
+   "divisor": null,
+   "custodian_required_amount": 8400,
+   "distributions": [
+    {
+     "amount": 6000,
+     "kind": "cash",
+     "from_account": "inherited_ira"
+    },
+    {
+     "amount": 2400,
+     "kind": "cash",
+     "from_account": "own_ira"
+    }
+   ],
+   "first_rmd_year": false,
+   "inherited_owner_death_year": 2022,
+   "owner_died_on_or_after_rbd": true
+  },
+  {
+   "client_id": "C4",
+   "name": "Dana",
+   "age_in_2026": 76,
+   "account_type": "roth_ira",
+   "prior_dec31_balance": 300000,
+   "divisor": null,
+   "custodian_required_amount": null,
+   "distributions": [],
+   "first_rmd_year": false
+  },
+  {
+   "client_id": "C6",
+   "name": "Farah",
+   "age_in_2026": 74,
+   "account_type": "own_trad_ira",
+   "prior_dec31_balance": null,
+   "divisor": 25.5,
+   "custodian_required_amount": null,
+   "distributions": [
+    {
+     "amount": 4000,
+     "kind": "cash",
+     "from_account": "own_ira"
+    }
+   ],
+   "first_rmd_year": false
+  }
+ ]
+}

@@ -1,0 +1,54 @@
+{
+ "roster_label": "Clean roster - all met",
+ "check_date": "2026-12-30",
+ "clients": [
+  {
+   "client_id": "C1",
+   "name": "Grace",
+   "age_in_2026": 75,
+   "account_type": "own_trad_ira",
+   "prior_dec31_balance": 246000,
+   "divisor": 24.6,
+   "custodian_required_amount": null,
+   "distributions": [
+    {
+     "amount": 10000,
+     "kind": "cash",
+     "from_account": "own_ira"
+    }
+   ],
+   "first_rmd_year": false
+  },
+  {
+   "client_id": "C2",
+   "name": "Hassan",
+   "age_in_2026": 73,
+   "account_type": "401k",
+   "prior_dec31_balance": null,
+   "divisor": null,
+   "custodian_required_amount": 7500,
+   "distributions": [
+    {
+     "amount": 8000,
+     "kind": "cash",
+     "from_account": "401k"
+    }
+   ],
+   "first_rmd_year": false,
+   "still_working": false,
+   "over_5pct_owner": false,
+   "plan_allows_delay": true
+  },
+  {
+   "client_id": "C4",
+   "name": "Dana",
+   "age_in_2026": 76,
+   "account_type": "roth_ira",
+   "prior_dec31_balance": 300000,
+   "divisor": null,
+   "custodian_required_amount": null,
+   "distributions": [],
+   "first_rmd_year": false
+  }
+ ]
+}
