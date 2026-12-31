@@ -1,0 +1,656 @@
+{
+ "id": "Rmd30",
+ "active": true,
+ "connections": {
+  "Daily Schedule (07:00 demo)": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Roster",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Roster Webhook": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Validate Roster",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Validate Roster": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Check RMD Deadline",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Check RMD Deadline": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Status",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Clients": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "RMD Totals Check",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "RMD Totals Check": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Route by Verdict",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "AI Advisor Brief Draft": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Parse Brief",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Parse Brief": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Merge Results": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Build RMD Report",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Build RMD Report": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Respond — RMD Check",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Respond — RMD Check": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Log Run Summary",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Status": {
+   "main": [
+    [
+     {
+      "index": 0,
+      "node": "Merge Clients",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 1,
+      "node": "Merge Clients",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 2,
+      "node": "Merge Clients",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 3,
+      "node": "Merge Clients",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 4,
+      "node": "Merge Clients",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 5,
+      "node": "Merge Clients",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Route by Verdict": {
+   "main": [
+    [
+     {
+      "index": 1,
+      "node": "Merge Results",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "AI Advisor Brief Draft",
+      "type": "main"
+     }
+    ],
+    [
+     {
+      "index": 0,
+      "node": "AI Advisor Brief Draft",
+      "type": "main"
+     }
+    ]
+   ]
+  },
+  "Groq Chat Model": {
+   "ai_languageModel": [
+    [
+     {
+      "index": 0,
+      "node": "AI Advisor Brief Draft",
+      "type": "ai_languageModel"
+     }
+    ]
+   ]
+  }
+ },
+ "name": "AI RMD Deadline Checker",
+ "nodes": [
+  {
+   "id": "ec0ccac5-8b4b-44c1-88fe-ed6d3c8990ab",
+   "name": "README Note",
+   "type": "n8n-nodes-base.stickyNote",
+   "typeVersion": 1,
+   "position": [
+    0,
+    0
+   ],
+   "parameters": {
+    "color": 4,
+    "content": "## AI RMD Deadline Checker (demo roster - schedule runs labelled demo)\nOne day before December 31, two clients were $5,400 short of their required minimum distributions - and one of them had already taken the money, just from the wrong IRA. Roster Webhook POST /rmd-deadline-checker ({roster_label, check_date, clients:[{client_id, name, age_in_2026, account_type: own_trad_ira|401k|roth_ira|inherited_trad_ira, prior_dec31_balance, divisor, custodian_required_amount, distributions:[{amount, kind: cash|qcd, from_account}], first_rmd_year, still_working, over_5pct_owner, plan_allows_delay, inherited_owner_death_year, owner_died_on_or_after_rbd}]}) + daily Schedule (07:00, demo roster until a real roster feed is connected). Deterministic Code in integer cents: Ayesha 75, $492,000 / 24.6 = $20,000 required, $12,000 cash + $5,000 QCD taken, SHORTFALL $3,000 due 31 Dec; Chen inherited IRA (owner died 2022 after RBD, empty by 31 Dec 2032) required $8,400, $6,000 from inherited IRA counts, $2,400 from his OWN IRA does NOT count, SHORTFALL $2,400; total Dec-31 shortfall $5,400, excise $1,350 at 25% / $540 at 10% corrected; Bilal first RMD $265,000 / 26.5 = $10,000 due 1 Apr 2027, separate with double-RMD warning, never a Dec-31 shortfall; traps $0: Dana Roth IRA owner (no lifetime RMD), Eli still working non-5% owner plan allows delay ($9,000 deferred); Farah balance missing = UNKNOWN separate, never guessed. AI (Groq) drafts the advisor brief ONLY when a Dec-31 shortfall exists, only from verified numbers; clean/trap/unknown-only rosters get the deterministic report, brief=null. No distribution placed, not tax advice; CPA/advisor review required.",
+    "height": 400,
+    "width": 680
+   }
+  },
+  {
+   "id": "c8e74e0e-e14a-4a1c-9e38-a9f608af8538",
+   "name": "Daily Schedule (07:00 demo)",
+   "type": "n8n-nodes-base.scheduleTrigger",
+   "typeVersion": 1.2,
+   "position": [
+    0,
+    460
+   ],
+   "parameters": {
+    "rule": {
+     "interval": [
+      {
+       "field": "cronExpression",
+       "expression": "0 7 * * *"
+      }
+     ]
+    }
+   },
+   "notes": "Daily RMD deadline check 07:00. Runs the labelled demo client roster until a real roster feed is connected; live rosters arrive on the webhook."
+  },
+  {
+   "id": "37ce3429-cf07-4c89-b69e-0d3cbf566229",
+   "name": "Roster Webhook",
+   "type": "n8n-nodes-base.webhook",
+   "typeVersion": 2,
+   "position": [
+    0,
+    680
+   ],
+   "parameters": {
+    "httpMethod": "POST",
+    "options": {},
+    "path": "rmd-deadline-checker",
+    "responseMode": "responseNode"
+   },
+   "notes": "POST one client roster here (JSON): {roster_label: 'Client roster', check_date: '2026-12-30', clients: [{client_id: 'C1', name: 'Ayesha', age_in_2026: 75, account_type: 'own_trad_ira', prior_dec31_balance: 492000, divisor: 24.6, distributions: [{amount: 12000, kind: 'cash', from_account: 'own_ira'}]}, ...]}. Missing balance/divisor/inherited facts = UNKNOWN, never guessed. No distribution placed, not tax advice; CPA review required.",
+   "webhookId": "1f4a8d14-2729-4b67-abbd-7018a3ec762b"
+  },
+  {
+   "id": "f2168c21-5a6f-49b9-bb68-0579c9bdb6a9",
+   "name": "Validate Roster",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    280,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const body = $json.body || $json;\n// Schedule Trigger runs carry no roster: fall back to\n// the labelled demo roster so the daily run is runnable\n// as-is. In live use the webhook forwards one client\n// roster. Missing balance / divisor / inherited facts\n// are kept missing on purpose - the checker marks them\n// UNKNOWN, never guesses.\nconst DEMO = {\n  roster_label: 'Demo client roster - Wed 30 Dec 2026',\n  check_date: '2026-12-30',\n  clients: [\n    {client_id: 'C1', name: 'Ayesha', age_in_2026: 75, account_type: 'own_trad_ira', prior_dec31_balance: 492000, divisor: 24.6, custodian_required_amount: null, distributions: [{amount: 12000, kind: 'cash', from_account: 'own_ira'}, {amount: 5000, kind: 'qcd', from_account: 'own_ira'}], first_rmd_year: false},\n    {client_id: 'C2', name: 'Chen', age_in_2026: 58, account_type: 'inherited_trad_ira', prior_dec31_balance: null, divisor: null, custodian_required_amount: 8400, distributions: [{amount: 6000, kind: 'cash', from_account: 'inherited_ira'}, {amount: 2400, kind: 'cash', from_account: 'own_ira'}], first_rmd_year: false, inherited_owner_death_year: 2022, owner_died_on_or_after_rbd: true},\n    {client_id: 'C3', name: 'Bilal', age_in_2026: 73, account_type: 'own_trad_ira', prior_dec31_balance: 265000, divisor: 26.5, custodian_required_amount: null, distributions: [], first_rmd_year: true},\n    {client_id: 'C4', name: 'Dana', age_in_2026: 76, account_type: 'roth_ira', prior_dec31_balance: 300000, divisor: null, custodian_required_amount: null, distributions: [], first_rmd_year: false},\n    {client_id: 'C5', name: 'Eli', age_in_2026: 74, account_type: '401k', prior_dec31_balance: null, divisor: null, custodian_required_amount: 9000, distributions: [], first_rmd_year: false, still_working: true, over_5pct_owner: false, plan_allows_delay: true},\n    {client_id: 'C6', name: 'Farah', age_in_2026: 74, account_type: 'own_trad_ira', prior_dec31_balance: null, divisor: 25.5, custodian_required_amount: null, distributions: [{amount: 4000, kind: 'cash', from_account: 'own_ira'}], first_rmd_year: false}\n  ]\n};\nconst hasClients = Array.isArray(body.clients);\nconst src = hasClients ? body : DEMO;\nif (!src.clients.length) throw new Error('Invalid roster: clients must be a non-empty array');\nfunction norm(v) {\n  if (v === null || v === undefined) return null;\n  const s = v.toString().trim().toLowerCase().replace(/[\\s-]+/g, '_');\n  return s === '' ? null : s;\n}\nfunction cents(v) {\n  return (typeof v === 'number' && isFinite(v)) ? Math.round(v * 100) : null;\n}\nfunction num(v) {\n  return (typeof v === 'number' && isFinite(v)) ? v : null;\n}\nfunction boolOrNull(v) { return v === true ? true : (v === false ? false : null); }\nconst meta = {\n  roster_label: (src.roster_label || 'Client roster').toString().trim(),\n  check_date: (typeof src.check_date === 'string' && /^\\d{4}-\\d{2}-\\d{2}$/.test(src.check_date.trim())) ? src.check_date.trim() : '2026-12-30',\n  source: hasClients ? 'webhook' : 'schedule-demo'\n};\nreturn src.clients.map(function(x, i) {\n  if (!x || !x.name) throw new Error('Invalid roster: client #' + (i + 1) + ' needs a name');\n  const dists = Array.isArray(x.distributions) ? x.distributions.map(function(d) {\n    return {\n      amount_cents: cents(d && d.amount),\n      kind: norm(d && d.kind) || 'cash',\n      from_account: norm(d && d.from_account)\n    };\n  }) : [];\n  return {json: Object.assign({}, meta, {\n    seq: i,\n    client_id: x.client_id ? x.client_id.toString().trim() : 'C' + (i + 1),\n    name: x.name.toString().trim(),\n    age_in_2026: num(x.age_in_2026),\n    birth_year: num(x.birth_year),\n    account_type: norm(x.account_type),\n    prior_dec31_balance_cents: cents(x.prior_dec31_balance),\n    divisor: num(x.divisor),\n    custodian_required_cents: cents(x.custodian_required_amount),\n    distributions: dists,\n    first_rmd_year: x.first_rmd_year === true,\n    still_working: boolOrNull(x.still_working),\n    over_5pct_owner: boolOrNull(x.over_5pct_owner),\n    plan_allows_delay: boolOrNull(x.plan_allows_delay),\n    inherited_owner_death_year: num(x.inherited_owner_death_year),\n    owner_died_on_or_after_rbd: boolOrNull(x.owner_died_on_or_after_rbd)\n  })};\n});\n"
+   }
+  },
+  {
+   "id": "90dd70c6-f733-4135-978f-4643042ff089",
+   "name": "Check RMD Deadline",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    520,
+    560
+   ],
+   "parameters": {
+    "jsCode": "// Deterministic per-client RMD check - AI never touches\n// this. Integer cents. Required = custodian amount when\n// given, else prior 31-Dec balance / divisor (given, or\n// Uniform Lifetime Table by age). Eligible distributions\n// must come from the right account group: own trad/SEP/\n// SIMPLE IRAs aggregate; 401(k) plan separately; an\n// inherited IRA can never be satisfied from an own IRA.\n// QCD counts toward the RMD up to the 2026 $111,000 cap.\n// Roth IRA owner: no lifetime RMD. Still-working delay:\n// current-employer plan only, plan must allow, never a\n// >5% owner, never an IRA. First RMD: deadline 1 Apr\n// following year, separate, double-RMD warning. Inherited\n// died 2020+ on/after RBD: annual RMD + empty by 31 Dec\n// of 10th-anniversary year; before RBD: no annual RMD.\n// Missing balance/divisor/inherited facts = UNKNOWN,\n// never guessed.\nfunction money(c) { return c === null || c === undefined ? 'UNKNOWN' : '$' + (c / 100).toFixed(2); }\nconst ULT = {72: 27.4, 73: 26.5, 74: 25.5, 75: 24.6, 76: 23.7, 77: 22.9, 78: 22.0, 79: 21.1, 80: 20.2, 81: 19.4, 82: 18.5, 83: 17.7, 84: 16.8, 85: 16.0, 86: 15.2, 87: 14.4, 88: 13.7, 89: 12.9, 90: 12.2};\nconst OWN_IRA = {own_trad_ira: 1, trad_ira: 1, sep_ira: 1, simple_ira: 1, own_ira: 1};\nconst INHERITED = {inherited_trad_ira: 1, inherited_ira: 1};\nconst PLAN = {'401k': 1, '401_k': 1, '457b': 1, '403b': 1};\nconst QCD_CAP_C = 11100000;\nreturn $input.all().map(function(item) {\n  const e = item.json;\n  const flags = [];\n  const unknown_reasons = [];\n  const age = e.age_in_2026 !== null ? e.age_in_2026\n    : (e.birth_year !== null ? 2026 - e.birth_year : null);\n  const isRoth = e.account_type === 'roth_ira';\n  const isInherited = !!INHERITED[e.account_type];\n  const isPlan = !!PLAN[e.account_type];\n  const isOwnIra = !!OWN_IRA[e.account_type];\n  if (!isRoth && !isInherited && !isPlan && !isOwnIra) {\n    unknown_reasons.push('account type \"' + (e.account_type || 'missing') + '\" is unknown, so aggregation and deadline rules cannot be decided');\n  }\n  // Required amount (before trap/deadline routing).\n  let required_c = null, divisor_used = null;\n  if (e.custodian_required_cents !== null) { required_c = e.custodian_required_cents; }\n  else if (e.prior_dec31_balance_cents !== null) {\n    divisor_used = e.divisor !== null ? e.divisor : (age !== null ? (ULT[age] || null) : null);\n    if (divisor_used) required_c = Math.round(e.prior_dec31_balance_cents / divisor_used);\n    else if (!isRoth) unknown_reasons.push('no divisor given and age ' + (age === null ? 'is missing' : age) + ' has no Uniform Lifetime Table divisor on file, so the required amount cannot be computed');\n  } else if (!isRoth) {\n    unknown_reasons.push('prior 31-Dec balance is missing and no custodian required amount was given, so the required amount cannot be computed');\n  }\n  // Eligible vs wrong-account distributions.\n  let eligible_c = 0, qcd_counted_c = 0, wrong_c = 0;\n  const wrong_details = [];\n  (e.distributions || []).forEach(function(d) {\n    if (d.amount_cents === null) {\n      unknown_reasons.push('a 2026 distribution is missing its amount, so eligible taken cannot be verified');\n      return;\n    }\n    const fromOwn = !!OWN_IRA[d.from_account] || d.from_account === 'ira';\n    const fromInherited = !!INHERITED[d.from_account];\n    const fromPlan = !!PLAN[d.from_account];\n    let counts = false;\n    if (isOwnIra && fromOwn) counts = true;\n    if (isInherited && fromInherited) counts = true;\n    if (isPlan && fromPlan) counts = true;\n    if (!counts) {\n      wrong_c += d.amount_cents;\n      wrong_details.push(money(d.amount_cents) + ' from ' + (d.from_account || 'unknown account'));\n      return;\n    }\n    if (d.kind === 'qcd') {\n      const room = Math.max(0, QCD_CAP_C - qcd_counted_c);\n      const counted = Math.min(d.amount_cents, room);\n      qcd_counted_c += counted;\n      eligible_c += counted;\n      if (counted < d.amount_cents) flags.push(e.name + ': QCD ' + money(d.amount_cents)\n        + ' exceeds the 2026 $111,000.00 QCD cap - only ' + money(counted) + ' counts toward the RMD');\n    } else {\n      eligible_c += d.amount_cents;\n    }\n  });\n  let status = null, shortfall_c = 0, first_remaining_c = 0, deferred_c = 0;\n  let deadline = '2026-12-31', empty_by = null;\n  if (isInherited) {\n    if (e.inherited_owner_death_year === null || e.owner_died_on_or_after_rbd === null) {\n      unknown_reasons.push('inherited owner death year or died-on/after-required-beginning-date fact is missing, so whether an annual RMD is due cannot be decided');\n    } else {\n      empty_by = (e.inherited_owner_death_year + 10) + '-12-31';\n    }\n  }\n  if (unknown_reasons.length) {\n    status = 'UNKNOWN';\n    flags.push(e.name + ' UNKNOWN - ' + unknown_reasons.join('; ')\n      + '; kept separate from every shortfall total, never guessed');\n  } else if (isRoth) {\n    status = 'NOT_DUE';\n    required_c = 0;\n    flags.push(e.name + ' NOT_DUE - Roth IRA owner has no lifetime RMD, $0 due (trap: a balance on the roster does not create a deadline)');\n  } else if (isInherited && e.owner_died_on_or_after_rbd === false && e.inherited_owner_death_year >= 2020) {\n    status = 'NOT_DUE';\n    deferred_c = 0;\n    flags.push(e.name + ' NOT_DUE - inherited owner died ' + e.inherited_owner_death_year\n      + ' before the required beginning date, so no annual RMD is due; the account must still be emptied by ' + empty_by);\n  } else if (isPlan && e.still_working === true && e.over_5pct_owner === false && e.plan_allows_delay === true) {\n    status = 'NOT_DUE';\n    deferred_c = required_c;\n    flags.push(e.name + ' NOT_DUE - still working, not a >5% owner, current-employer plan allows delay: required '\n      + money(required_c) + ' is deferred, $0 due 31 Dec (trap: the still-working exception never applies to IRAs or former-employer plans)');\n  } else if (e.first_rmd_year) {\n    first_remaining_c = Math.max(0, required_c - eligible_c);\n    deadline = '2027-04-01';\n    if (first_remaining_c > 0) {\n      status = 'FIRST_RMD';\n      flags.push(e.name + ' FIRST_RMD - turned ' + age + ' in 2026, first required amount ' + money(required_c)\n        + (divisor_used ? ' (' + money(e.prior_dec31_balance_cents) + ' / ' + divisor_used + ')' : '')\n        + ', taken ' + money(eligible_c) + ', remaining ' + money(first_remaining_c)\n        + ' may wait until 1 Apr 2027 - NOT a Dec-31 shortfall, kept separate; warning: delaying puts two taxable RMDs in 2027');\n    } else {\n      status = 'MET';\n      flags.push(e.name + ' MET - first RMD ' + money(required_c) + ' already taken ' + money(eligible_c) + ', $0 remaining');\n    }\n  } else {\n    shortfall_c = Math.max(0, required_c - eligible_c);\n    if (shortfall_c > 0) {\n      status = 'SHORTFALL';\n      flags.push(e.name + ' SHORTFALL - required ' + money(required_c)\n        + (divisor_used ? ' (' + money(e.prior_dec31_balance_cents) + ' / ' + divisor_used + ', age ' + age + ')' : ' (custodian amount)')\n        + ', eligible taken ' + money(eligible_c)\n        + (qcd_counted_c > 0 ? ' including ' + money(qcd_counted_c) + ' QCD' : '')\n        + ', shortfall ' + money(shortfall_c) + ' due 31 Dec 2026; excise exposure '\n        + money(Math.round(shortfall_c * 0.25)) + ' at 25% / ' + money(Math.round(shortfall_c * 0.10)) + ' at 10% if corrected timely');\n    } else {\n      status = 'MET';\n      flags.push(e.name + ' MET - required ' + money(required_c) + ', eligible taken ' + money(eligible_c) + ', $0 shortfall');\n    }\n    if (isInherited) flags.push(e.name + ': inherited owner died ' + e.inherited_owner_death_year\n      + ' on/after the required beginning date - annual RMDs required, account must be emptied by ' + empty_by);\n    if (isPlan && e.still_working === true && e.over_5pct_owner === true) flags.push(e.name\n      + ': still working but a >5% owner, so the still-working exception does NOT apply - the 31 Dec deadline stands');\n    if (isPlan && e.still_working === true && e.plan_allows_delay === false) flags.push(e.name\n      + ': still working but the plan does not allow delay, so the 31 Dec deadline stands');\n  }\n  if (wrong_c > 0 && status !== 'UNKNOWN') flags.push(e.name + ': ' + wrong_details.join('; ')\n    + ' does NOT count toward this ' + (isInherited ? 'inherited IRA' : (isPlan ? 'plan' : 'IRA'))\n    + ' RMD - wrong-account distributions never satisfy it, ' + money(wrong_c) + ' excluded from eligible taken');\n  const action_item = status === 'SHORTFALL'\n    ? e.name + ': take ' + money(shortfall_c) + ' more from the correct account by 31 Dec 2026 (required '\n      + money(required_c) + ', eligible taken ' + money(eligible_c)\n      + (wrong_c > 0 ? ', ' + money(wrong_c) + ' taken from the wrong account does not count' : '')\n      + '); excise exposure ' + money(Math.round(shortfall_c * 0.25)) + ' at 25% / '\n      + money(Math.round(shortfall_c * 0.10)) + ' at 10% if corrected timely'\n    : (status === 'FIRST_RMD'\n      ? e.name + ': first RMD remaining ' + money(first_remaining_c) + ' may wait until 1 Apr 2027 (separate from the Dec-31 shortfall); delaying puts two taxable RMDs in 2027 - decide deliberately'\n      : (status === 'UNKNOWN'\n        ? e.name + ': confirm ' + unknown_reasons.join('; ') + ' - kept separate, never guessed'\n        : null));\n  const line = e.name + ': ' + status\n    + (required_c !== null ? ', required ' + money(required_c) : ', required UNKNOWN')\n    + ', eligible taken ' + money(eligible_c)\n    + (shortfall_c > 0 ? ', SHORTFALL ' + money(shortfall_c) + ' due 2026-12-31' : '')\n    + (status === 'FIRST_RMD' ? ', remaining ' + money(first_remaining_c) + ' due 2027-04-01 (separate)' : '')\n    + (deferred_c > 0 ? ', deferred ' + money(deferred_c) + ', $0 due' : '')\n    + (status === 'NOT_DUE' && deferred_c === 0 ? ', $0 due' : '')\n    + (wrong_c > 0 ? ', wrong-account ' + money(wrong_c) + ' excluded' : '')\n    + (status === 'UNKNOWN' ? ' (separate, never guessed)' : '');\n  return {json: Object.assign({}, e, {\n    status, age, flags, action_item, client_line: line,\n    unknown_reasons, deadline, empty_by, divisor_used,\n    required_cents: required_c, eligible_cents: eligible_c,\n    qcd_counted_cents: qcd_counted_c, wrong_account_cents: wrong_c,\n    shortfall_cents: shortfall_c, first_remaining_cents: first_remaining_c,\n    deferred_cents: deferred_c,\n    excise_25_cents: Math.round(shortfall_c * 0.25),\n    excise_10_cents: Math.round(shortfall_c * 0.10),\n    required_amount: required_c === null ? null : required_c / 100,\n    eligible_amount: eligible_c / 100,\n    shortfall_amount: shortfall_c / 100,\n    first_remaining_amount: first_remaining_c / 100,\n    deferred_amount: deferred_c / 100\n  })};\n});\n"
+   }
+  },
+  {
+   "id": "e0b7c1c1-648b-49f8-a133-28867f3ce611",
+   "name": "Route by Status",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    760,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "5d7074f4-0462-4832-927d-2d2c4dd17735",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "SHORTFALL",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "SHORTFALL"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "829a6084-7a1d-4bf2-b471-59ecb738c896",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "MET",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "MET"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "4a2519e4-1d8e-463a-9f18-25cd4a09a6f4",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "FIRST_RMD",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "FIRST_RMD"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "3308332a-2062-47bc-a827-7012f2af417b",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "NOT_DUE",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "NOT_DUE"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "c113a00b-76e0-4098-87b3-acae1257c6d7",
+          "leftValue": "={{ $json.status }}",
+          "rightValue": "UNKNOWN",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "UNKNOWN"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "UNKNOWN"
+    }
+   }
+  },
+  {
+   "id": "8f724b63-3531-44f8-883a-ba01f6892a3e",
+   "name": "Merge Clients",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    1000,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 6,
+    "options": {}
+   }
+  },
+  {
+   "id": "6a3cb360-3aca-4126-8eb5-f74bac1b4b0e",
+   "name": "RMD Totals Check",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1240,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const meta = $('Validate Roster').first().json;\n// Merge Clients appends SHORTFALL / MET / FIRST_RMD /\n// NOT_DUE / UNKNOWN (+fallback). Dedupe by client_id,\n// restore roster order, then deterministic totals in\n// integer cents. Dec-31 shortfall, first-RMD remaining,\n// deferred/not-due and unknown are kept separate - never\n// merged, never guessed. AI advisor brief runs ONLY when\n// a Dec-31 shortfall exists; clean/trap/first-RMD/\n// unknown-only rosters return the deterministic report\n// with advisor_brief=null. No distribution is placed and\n// this is not tax advice.\nconst seen = {};\nconst clients = [];\n$input.all().forEach(function(i) {\n  const t = i.json;\n  if (t && t.client_id && !seen[t.client_id]) { seen[t.client_id] = true; clients.push(t); }\n});\nif (!clients.length) throw new Error('RMD check failed: no clients reached the report');\nclients.sort(function(a, b) { return a.seq - b.seq; });\nfunction money(c) { return '$' + (c / 100).toFixed(2); }\nfunction sum(key) { return clients.reduce(function(s, t) { return s + (t[key] || 0); }, 0); }\nfunction count(status) { return clients.filter(function(t) { return t.status === status; }).length; }\nconst shortfall_c = sum('shortfall_cents');\nconst excise25_c = sum('excise_25_cents');\nconst excise10_c = sum('excise_10_cents');\nconst first_c = sum('first_remaining_cents');\nconst deferred_c = sum('deferred_cents');\nconst wrong_c = sum('wrong_account_cents');\nconst verdict = shortfall_c > 0 ? 'ACTION_NEEDED'\n  : ((count('UNKNOWN') > 0 || first_c > 0) ? 'REVIEW_NEEDED' : 'ALL_CLEAR');\nconst brief_route = shortfall_c > 0 ? 'AI_BRIEF' : 'DETERMINISTIC';\nconst flags = [];\nclients.forEach(function(t) { t.flags.forEach(function(f) { flags.push(f); }); });\nconst totals = {\n  clients_total: clients.length,\n  shortfall_count: count('SHORTFALL'),\n  met_count: count('MET'),\n  first_rmd_count: count('FIRST_RMD'),\n  not_due_count: count('NOT_DUE'),\n  unknown_count: count('UNKNOWN'),\n  dec31_shortfall_total: shortfall_c / 100,\n  excise_25_total: excise25_c / 100,\n  excise_10_total: excise10_c / 100,\n  first_rmd_remaining_total: first_c / 100,\n  deferred_total: deferred_c / 100,\n  wrong_account_excluded_total: wrong_c / 100,\n  check_date: meta.check_date,\n  dec31_deadline: '2026-12-31'\n};\nconst action_lines = clients.filter(function(t) { return t.action_item && t.status === 'SHORTFALL'; })\n  .map(function(t) { return t.action_item; });\nconst separate_lines = clients.filter(function(t) { return t.action_item && t.status !== 'SHORTFALL'; })\n  .map(function(t) { return t.action_item; });\nconst totals_line = 'Dec-31 shortfall total ' + money(shortfall_c) + ' across ' + totals.shortfall_count\n  + ' client(s), excise exposure ' + money(excise25_c) + ' at 25% / ' + money(excise10_c)\n  + ' at 10% if corrected timely. ' + (first_c > 0\n    ? 'First-RMD remaining ' + money(first_c) + ' (due 1 Apr 2027) is kept separate and is NOT in the Dec-31 total. '\n    : 'There is NO first-RMD client on this roster - do not mention a first RMD, a 1 Apr 2027 deadline or a double-RMD warning for anyone. ')\n  + 'Deferred/not-due '\n  + money(deferred_c) + ' across ' + totals.not_due_count + ' trap client(s) at $0 due. Unknown '\n  + totals.unknown_count + ' client(s) kept separate, never guessed. Wrong-account distributions excluded: '\n  + money(wrong_c) + '.';\nconst brief_context = 'Roster: ' + meta.roster_label + '. Check date ' + meta.check_date\n  + ', Dec-31 deadline 2026-12-31. ' + clients.length + ' clients checked. ' + totals_line\n  + ' Shortfall action list (the ONLY clients with a Dec-31 amount due): '\n  + (action_lines.length ? action_lines.join('; ') : 'none') + '.'\n  + ' Separate list (first-RMD / unknown - do NOT add these to the Dec-31 shortfall total and do NOT give the unknown client any amount): '\n  + (separate_lines.length ? separate_lines.join('; ') : 'none') + '.'\n  + ' Met: ' + totals.met_count + ' client(s), $0 shortfall. Not-due traps: ' + totals.not_due_count\n  + ' client(s) at $0 due - never claim a deadline for them.';\nconst next_step = verdict === 'ALL_CLEAR'\n  ? 'All clear as entered: no Dec-31 shortfall, ' + totals.met_count + ' met, ' + totals.not_due_count\n    + ' not due at $0. ' + totals_line\n    + ' No distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.'\n  : (brief_route === 'AI_BRIEF'\n    ? 'Advisor brief draft below. No distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.'\n    : 'Next step: no Dec-31 shortfall needs an advisor brief on this roster, but review is still needed - '\n      + (separate_lines.join('; ') || totals_line)\n      + '. No distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.');\nreturn [{json: {\n  roster_label: meta.roster_label, check_date: meta.check_date,\n  source: meta.source, clients: clients,\n  client_lines: clients.map(function(t) { return t.client_line; }),\n  action_lines: action_lines, separate_lines: separate_lines,\n  totals: totals, verdict: verdict, brief_route: brief_route,\n  flags: flags, totals_line: totals_line,\n  brief_context: brief_context, advisor_brief: null, next_step: next_step,\n  note: 'Checked ' + meta.check_date + ': Dec-31 shortfall ' + money(shortfall_c)\n    + ', excise ' + money(excise25_c) + ' at 25% / ' + money(excise10_c) + ' at 10% corrected, first-RMD '\n    + money(first_c) + ' separate due 1 Apr 2027, ' + totals.not_due_count + ' not-due trap(s) $0, '\n    + totals.unknown_count + ' unknown separate. '\n    + 'No distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.'\n}}];\n"
+   }
+  },
+  {
+   "id": "1116c315-d394-413e-860c-38ced556ef2b",
+   "name": "Route by Verdict",
+   "type": "n8n-nodes-base.switch",
+   "typeVersion": 3.2,
+   "position": [
+    1480,
+    560
+   ],
+   "parameters": {
+    "mode": "rules",
+    "rules": {
+     "values": [
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "cf2317b7-37dc-4d9b-b77d-c63da4ea84c0",
+          "leftValue": "={{ $json.brief_route }}",
+          "rightValue": "DETERMINISTIC",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "DETERMINISTIC"
+      },
+      {
+       "conditions": {
+        "options": {
+         "caseSensitive": true,
+         "leftValue": "",
+         "typeValidation": "loose",
+         "version": 2
+        },
+        "conditions": [
+         {
+          "id": "b454f3fd-90c7-4190-ac0a-1b3c52abd852",
+          "leftValue": "={{ $json.brief_route }}",
+          "rightValue": "AI_BRIEF",
+          "operator": {
+           "type": "string",
+           "operation": "equals"
+          }
+         }
+        ],
+        "combinator": "and"
+       },
+       "renameOutput": true,
+       "outputKey": "AI_BRIEF"
+      }
+     ]
+    },
+    "options": {
+     "fallbackOutput": "extra",
+     "renameFallbackOutput": true,
+     "fallbackOutputKey": "AI_BRIEF"
+    }
+   }
+  },
+  {
+   "id": "04d29fad-da2d-419d-b188-b6f0d39f05f5",
+   "name": "AI Advisor Brief Draft",
+   "type": "@n8n/n8n-nodes-langchain.agent",
+   "typeVersion": 3.1,
+   "position": [
+    1720,
+    300
+   ],
+   "parameters": {
+    "promptType": "define",
+    "text": "={{ '<context>You draft a short advisor/client reminder brief for one client roster checked by deterministic code - you did NOT decide any number, and you must never say any distribution has been placed, and never give tax advice. A CPA or advisor must review before any distribution. Use ONLY the verified numbers and lists given; never invent a number, name or fact that is not in the input. The shortfall action list is the ONLY clients with a Dec-31 amount due, each with its exact required, eligible taken and shortfall amounts. First-RMD and unknown clients go on a separate list only, never added to the Dec-31 shortfall total, and the unknown client gets no amount. Not-due trap clients have $0 due - never claim a deadline for them. Wrong-account distributions never count toward an inherited IRA or plan RMD.</context>' + '<task>Return ONLY one JSON object, no markdown, no fences, no commentary, with flat keys: verdict, advisor_brief.</task>' + '<input>Verdict: ' + $json.verdict + ' | ' + $json.brief_context + '</input>' + '<rules>verdict must be exactly the verdict given. advisor_brief: under 200 words, plain and direct, addressed to the advisor/CPA reviewing the roster before December 31. Name each shortfall client with exact required, eligible taken and shortfall amounts and the 31 Dec 2026 deadline, including any wrong-account amount that does not count. Then the Dec-31 shortfall total and the 25% and 10% excise exposure exactly as given. Then name each separate-list client only as separate, exactly as the separate list describes them: a client described as first RMD is due 1 Apr 2027 with the double-RMD warning; a client described as confirm/unknown is ONLY a fact to confirm with no amount - never call an unknown client a first RMD, never give them a 1 Apr 2027 deadline or a double-RMD warning. Never add a number or fact not in the input. End with exactly: Draft for human review - no distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.</rules>' }}",
+    "options": {
+     "systemMessage": "You draft a short advisor/client reminder brief for one flagged client roster, only from the verified numbers and lists given. Shortfall list only for Dec-31 amounts due; first-RMD and unknown clients are separate, unknown with no amount; not-due traps are $0 due. Never say any distribution was placed; never give tax advice; a CPA or advisor must review before any distribution; never invent numbers. Return ONLY the JSON object - no markdown, no fences, no extra commentary."
+    }
+   }
+  },
+  {
+   "id": "6b4334a1-5e80-467b-b064-226e9c7bb574",
+   "name": "Parse Brief",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    1960,
+    300
+   ],
+   "parameters": {
+    "jsCode": "// AI Agent output {output: '<json>'} for the flagged\n// roster - recover the advisor brief draft and re-attach\n// it to the checked roster. Every number always comes\n// from RMD Totals Check, never the AI. The brief is a\n// draft for a human to review - no distribution is\n// placed, this is not tax advice, and a CPA or advisor\n// must review before any distribution.\nconst base = $('RMD Totals Check').first().json;\nfunction textOf(raw) {\n  if (typeof raw === 'string') return raw.trim();\n  if (raw && typeof raw === 'object') return (raw.output || raw.text || raw.message || '').toString().trim();\n  return '';\n}\nlet raw = textOf($json.output);\nraw = raw.replace(/```json/gi, '').replace(/```/g, '').trim();\nlet parsed = null;\ntry { parsed = JSON.parse(raw); } catch (e) {\n  const m = raw.match(/\\{[\\s\\S]*\\}/);\n  if (m) { try { parsed = JSON.parse(m[0]); } catch (e2) { parsed = null; } }\n}\nlet draft = parsed && parsed.advisor_brief ? parsed.advisor_brief.toString().trim() : '';\nconst fallback = 'Advisor brief draft for this roster: ' + base.action_lines.join('; ')\n  + '. Dec-31 shortfall total $' + base.totals.dec31_shortfall_total.toFixed(2)\n  + ', excise exposure $' + base.totals.excise_25_total.toFixed(2)\n  + ' at 25% / $' + base.totals.excise_10_total.toFixed(2) + ' at 10% if corrected timely. '\n  + base.totals_line + ' '\n  + (base.separate_lines.length ? 'Kept separate: ' + base.separate_lines.join('; ') + '. ' : '')\n  + 'Draft for human review - no distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.';\nreturn {json: Object.assign({}, base, {advisor_brief: draft || fallback})};\n",
+    "mode": "runOnceForEachItem"
+   }
+  },
+  {
+   "id": "e7768ef9-596d-44b0-baa4-59b989168946",
+   "name": "Merge Results",
+   "type": "n8n-nodes-base.merge",
+   "typeVersion": 3,
+   "position": [
+    2200,
+    560
+   ],
+   "parameters": {
+    "mode": "append",
+    "numberInputs": 2,
+    "options": {}
+   }
+  },
+  {
+   "id": "edb48870-88f0-4ee5-a95c-46e36648a146",
+   "name": "Build RMD Report",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2440,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nfunction esc(v) {\n  return (v === null || v === undefined ? '-' : v.toString())\n    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n}\nfunction money(v) { return v === null || v === undefined ? 'UNKNOWN' : '$' + v.toFixed(2); }\nconst rows = d.clients.map(function(t) {\n  return '<tr><td>' + esc(t.name) + '</td><td>' + esc(t.account_type) + '</td><td>'\n    + esc(t.status) + '</td><td>' + money(t.required_amount) + '</td><td>'\n    + money(t.eligible_amount) + '</td><td>'\n    + (t.shortfall_amount > 0 ? money(t.shortfall_amount) + ' due 2026-12-31' : '-')\n    + '</td><td>'\n    + (t.first_remaining_amount > 0 ? money(t.first_remaining_amount) + ' due 2027-04-01 (separate)' : '-')\n    + '</td><td>' + esc(t.flags.join('; ') || '-') + '</td></tr>';\n}).join('');\nconst t = d.totals;\nconst html = '<!DOCTYPE html><html><head><meta charset=\"utf-8\"><title>RMD Deadline Check - ' + esc(d.roster_label) + '</title></head><body>'\n  + '<h1>RMD Deadline Check</h1>'\n  + '<p>' + esc(d.roster_label) + ' | Check date: ' + esc(d.check_date)\n  + ' | Dec-31 deadline: 2026-12-31 | Verdict: ' + d.verdict + '</p>'\n  + '<p><strong>Dec-31 shortfall ' + money(t.dec31_shortfall_total) + ', excise exposure '\n  + money(t.excise_25_total) + ' at 25% / ' + money(t.excise_10_total) + ' at 10% corrected. '\n  + 'First-RMD remaining ' + money(t.first_rmd_remaining_total) + ' separate (1 Apr 2027). '\n  + t.not_due_count + ' not-due trap(s) $0, ' + t.unknown_count + ' unknown separate.</strong></p>'\n  + '<p>' + esc(d.totals_line) + '</p>'\n  + '<table border=\"1\" cellpadding=\"6\"><tr><th>Client</th><th>Account</th><th>Status</th><th>Required</th><th>Eligible taken</th><th>Dec-31 shortfall</th><th>First-RMD remaining</th><th>Flags</th></tr>' + rows + '</table>'\n  + (d.advisor_brief ? '<p><em>' + esc(d.advisor_brief) + '</em></p>' : '<p><em>' + esc(d.next_step) + '</em></p>')\n  + '<p><small>Deterministic code decides in integer cents: required = custodian amount or prior 31-Dec balance / divisor (Uniform Lifetime Table, 73 = 26.5, 75 = 24.6); own trad/SEP/SIMPLE IRAs aggregate, 401(k) each plan separately, inherited IRA never satisfied from an own IRA; QCD counts up to the 2026 $111,000 cap; first RMD may wait until 1 Apr following year (separate, double-RMD warning); Roth IRA owner no lifetime RMD; still-working delay only current-employer plan, plan must allow, never a >5% owner; inherited died on/after RBD = annual RMDs + empty by 31 Dec of 10th-anniversary year, before RBD = year-10 empty only; missing balance/divisor/inherited facts = UNKNOWN, never guessed, kept separate. Excise 25% of shortfall, 10% if corrected timely. AI only drafts the advisor brief from the verified numbers when a Dec-31 shortfall exists. No distribution is placed and this is not tax advice; a CPA or advisor must review before any distribution.</small></p>'\n  + '</body></html>';\nreturn [{json: Object.assign({}, d, {report_html: html})}];\n"
+   }
+  },
+  {
+   "id": "673921ab-9be0-4200-aa16-27d1bd91f6c7",
+   "name": "Respond — RMD Check",
+   "type": "n8n-nodes-base.respondToWebhook",
+   "typeVersion": 1.1,
+   "position": [
+    2680,
+    560
+   ],
+   "parameters": {
+    "respondWith": "text",
+    "responseBody": "={{ JSON.stringify($json) }}",
+    "options": {
+     "responseHeaders": {
+      "entries": [
+       {
+        "name": "Content-Type",
+        "value": "application/json; charset=utf-8"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "3cc8d046-f61a-4110-bfcb-519f3d232f76",
+   "name": "Log Run Summary",
+   "type": "n8n-nodes-base.code",
+   "typeVersion": 2,
+   "position": [
+    2920,
+    560
+   ],
+   "parameters": {
+    "jsCode": "const d = $json;\nreturn [{json: {\n  logged: true,\n  roster_label: d.roster_label,\n  check_date: d.check_date,\n  source: d.source,\n  verdict: d.verdict,\n  totals: d.totals,\n  flags: d.flags,\n  summary: 'RMD deadline check ' + d.roster_label + ': ' + d.verdict + ', $'\n    + d.totals.dec31_shortfall_total + ' Dec-31 shortfall, $'\n    + d.totals.excise_25_total + ' excise at 25% / $'\n    + d.totals.excise_10_total + ' at 10% corrected, $'\n    + d.totals.first_rmd_remaining_total + ' first-RMD separate, '\n    + d.totals.not_due_count + ' not-due traps $0, '\n    + d.totals.unknown_count + ' unknown separate.'\n}}];\n"
+   }
+  },
+  {
+   "id": "8e45251a-fd6d-407d-885b-9fa4599511fd",
+   "name": "Groq Chat Model",
+   "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+   "typeVersion": 1,
+   "position": [
+    1720,
+    60
+   ],
+   "parameters": {
+    "model": "openai/gpt-oss-120b",
+    "options": {
+     "temperature": 0.3,
+     "maxTokensToSample": 8000
+    }
+   },
+   "credentials": {
+    "groqApi": {
+     "id": "7JX1ltl0qs1xrSEY",
+     "name": "Groq account"
+    }
+   }
+  }
+ ],
+ "pinData": {},
+ "settings": {
+  "executionOrder": "v1"
+ }
+}

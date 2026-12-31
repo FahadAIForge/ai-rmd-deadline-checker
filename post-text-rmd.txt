@@ -1,0 +1,22 @@
+One day before December 31, two clients were $5,400 short of their required minimum distributions — and one of them had already taken the money, just from the wrong IRA.
+
+That is the year-end RMD trap. On a spreadsheet every client who "took something out" looks done. But an RMD is only satisfied by the right amount, from the right account, by the right deadline — and the same roster can hold a Dec-31 shortfall, a first RMD that can legally wait until April, two clients who owe nothing at all, and one client nobody can honestly compute.
+
+So I built the AI RMD Deadline Checker in n8n.
+
+It takes one client roster — age, account type (own traditional IRA, 401(k), Roth IRA, inherited IRA), prior December 31 balance, divisor or custodian required amount, distributions taken this year split cash vs QCD and from which account, first-RMD-year flag, still-working and >5%-owner flags, and for inherited IRAs the owner's death year and whether they died on or after their required beginning date. Deterministic code in integer cents, never AI arithmetic, checks every client.
+
+• The shortfall — Ayesha is 75: $492,000 ÷ 24.6 = $20,000 required. She took $12,000 cash plus a $5,000 QCD, which counts toward the RMD. That is $17,000 — still $3,000 short, due December 31, with $750 of excise exposure at 25% if she misses, $300 at 10% if corrected timely
+• The wrong account — Chen's inherited IRA requires $8,400 and he took $6,000 from it. He also took $2,400 from his own IRA, which looks like it closes the gap. It does not: an inherited IRA can never be satisfied from your own IRA. He is $2,400 short, and the checker excludes the wrong-account money instead of netting it away
+• The total — $5,400 of Dec-31 shortfall across the roster, $1,350 of excise exposure at 25%, $540 at 10% corrected. That is the number an advisor needs on December 30, not in January
+• The one that can wait — Bilal turned 73 this year: $265,000 ÷ 26.5 = $10,000 first RMD, nothing taken. That is not a Dec-31 shortfall — a first RMD may wait until April 1, 2027. The checker keeps it completely separate and flags the catch: delaying puts two taxable RMDs into 2027
+• The traps that stay $0 — Dana's Roth IRA has no lifetime RMD for the owner, balance or not. Eli is still working, not a >5% owner, and his current-employer 401(k) plan allows delay, so his $9,000 is deferred, not due. A checker that screams "deadline" at either of them is crying wolf
+• UNKNOWN — Farah's prior December 31 balance is missing and no custodian amount was given. Without it there is no honest required number, so the checker refuses to guess and keeps her separate from every total
+
+In today's demo roster: $5,400 Dec-31 shortfall ($3,000 + $2,400), $1,350 / $540 excise exposure, $10,000 first RMD kept separate to April 1, two trap clients at $0 due, and one unknown client excluded from every total.
+
+The AI's only job is drafting the advisor/client reminder brief when a Dec-31 shortfall exists, and only from the verified numbers — who is short, by exactly how much, from which account it must come, and what stays separate. It never places a distribution and never gives tax advice. Draft for human review - no distribution has been placed and this is not tax advice; a CPA or advisor must review before any distribution.
+
+Live tests 5/5 on the real webhook: the full demo roster above ($5,400 Dec-31 shortfall — Ayesha $3,000, Chen $2,400 with the wrong-account $2,400 excluded — $1,350 / $540 excise exposure, Bilal's $10,000 first RMD separate, traps $0, Farah unknown separate, advisor brief drafted from the verified numbers), the clean roster (both clients met, Roth trap $0, all clear), the traps-and-unknown roster (Roth $0, still-working $9,000 deferred, inherited-before-RBD no annual RMD, missing balance UNKNOWN, never guessed), the first-RMD roster (Bilal's $10,000 separate to April 1 with the double-RMD warning, >5% owner denied the still-working exception), and a partial roster where only Ayesha and Chen were put on the Dec-31 action list while the Roth trap stayed $0 and the unknown client was named only as a fact to confirm. Every brief was checked: no invented numbers, no first-RMD or unknown amount added to the Dec-31 total, no distribution placed automatically.
+
+If your December 31 RMD check is a spreadsheet that cannot tell a wrong-account distribution from a satisfied one, DM me "RMD" and I'll show you how this runs on your own client roster.
